@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+      - name: Get D3DX
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.nuget.org/api/v2/package/Microsoft.DXSDK.D3DX/9.29.952.8 -OutFile d3dx.zip
+          Expand-Archive d3dx.zip d3dx
+      - name: Compile
+        shell: cmd
+        run: cl /LD /MT /O2 /EHsc /I d3dx\build\native\include ServerLogo.cpp /Fe:ServerLogo.asi /link /LIBPATH:d3dx\build\native\release\lib\x86
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ServerLogo
+          path: ServerLogo.asi
