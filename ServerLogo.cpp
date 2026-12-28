@@ -66,7 +66,7 @@ static void Draw(IDirect3DDevice9* d) {
         d->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
         d->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
         d->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-        Quad(d, (sw - w) / 2, (area - h) / 2, w, h, 0xFFFFFFFF);
+        Quad(d, 0, 0, sw, sh, 0xFFFFFFFF);
         d->EndScene();
     }
     sb->Apply();
@@ -74,7 +74,7 @@ static void Draw(IDirect3DDevice9* d) {
 }
 
 static HRESULT __stdcall hkPresent(IDirect3DDevice9* d, const RECT* a, const RECT* b, HWND c, const RGNDATA* e) {
-    if (*(int*)0xC8D4C0 < 9) Draw(d); // game state below 9 = still loading
+    if (*(int*)0xC8D4C0 < 9 && *(int*)0xC8D4C0 != 7) Draw(d); // game state below 9 = still loading
     return oPresent(d, a, b, c, e);
 }
 
