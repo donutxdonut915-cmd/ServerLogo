@@ -74,7 +74,7 @@ static void Draw(IDirect3DDevice9* d) {
 }
 
 static HRESULT __stdcall hkPresent(IDirect3DDevice9* d, const RECT* a, const RECT* b, HWND c, const RGNDATA* e) {
-    if (*(int*)0xC8D4C0 < 9 && *(int*)0xC8D4C0 != 7) Draw(d); // game state below 9 = still loading
+    if (*(int*)0xC8D4C0 < 9) Draw(d); // game state below 9 = still loading
     return oPresent(d, a, b, c, e);
 }
 
