@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <d3d9.h>
 #include <d3dx9.h>
+#include <string.h>
 #pragma comment(lib, "d3dx9.lib")
 
 typedef HRESULT (__stdcall *Present_t)(IDirect3DDevice9*, const RECT*, const RECT*, HWND, const RGNDATA*);
@@ -20,12 +21,16 @@ static void Quad(IDirect3DDevice9* d, float x, float y, float w, float h, DWORD 
 }
 
 static void Draw(IDirect3DDevice9* d) {
-    if (!tried) {
+if (!tried) {
         tried = true;
-        D3DXCreateTextureFromFileExA(d, "server_logo.png", D3DX_DEFAULT_NONPOW2, D3DX_DEFAULT_NONPOW2,
+        char path[MAX_PATH];
+        HMODULE self = NULL;
+        GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&info, &self);
+        GetModuleFileNameA(self, path, MAX_PATH);
+        strcpy(strrchr(path, '\\') + 1, "server_logo.png");
+        D3DXCreateTextureFromFileExA(d, path, D3DX_DEFAULT_NONPOW2, D3DX_DEFAULT_NONPOW2,
             1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, &info, NULL, &logo);
     }
-    if (!logo) return;
 
     D3DVIEWPORT9 vp;
     IDirect3DStateBlock9* sb = NULL;
@@ -74,7 +79,7 @@ static void Draw(IDirect3DDevice9* d) {
 }
 
 static HRESULT __stdcall hkPresent(IDirect3DDevice9* d, const RECT* a, const RECT* b, HWND c, const RGNDATA* e) {
-    if (*(int*)0xC8D4C0 < 9) Draw(d); // game state below 9 = still loading
+    if (*(int*)0xC8D4C0 < 9) Draw(d);
     return oPresent(d, a, b, c, e);
 }
 
